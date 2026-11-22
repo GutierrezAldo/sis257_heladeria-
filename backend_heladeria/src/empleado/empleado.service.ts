@@ -22,7 +22,10 @@ export class EmpleadoService {
   }
 
   async findAll(): Promise<Empleado[]> {
-    return this.empleadosRepository.find({ order: { apellido: 'ASC' } });
+    return this.empleadosRepository.find({
+      relations: { cargo: true },
+      order: { apellido: 'ASC' },
+    });
   }
 
   async findOne(id: number): Promise<Empleado> {

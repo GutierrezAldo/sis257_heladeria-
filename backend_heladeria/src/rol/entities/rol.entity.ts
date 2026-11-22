@@ -11,7 +11,7 @@ import { Usuario } from '../../usuario/entities/usuario.entity';
 
 @Entity('roles')
 export class Rol {
-  @PrimaryGeneratedColumn('identity', { name: 'id_rol' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @Column('varchar', { length: 50, name: 'nombre_rol' })

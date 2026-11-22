@@ -13,7 +13,7 @@ import { Producto } from '../../producto/entities/producto.entity';
 
 @Entity('venta_detalles')
 export class VentaDetalle {
-  @PrimaryGeneratedColumn('identity', { name: 'id_detalle' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @Column('integer', { name: 'id_venta' })

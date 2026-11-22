@@ -12,7 +12,7 @@ import { Pedido } from '../../pedido/entities/pedido.entity';
 
 @Entity('clientes')
 export class Cliente {
-  @PrimaryGeneratedColumn('identity', { name: 'id_cliente' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @Column('varchar', { length: 20 })

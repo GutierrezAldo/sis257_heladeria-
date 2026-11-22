@@ -3,6 +3,8 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -10,10 +12,11 @@ import {
 } from 'typeorm';
 import { Usuario } from '../../usuario/entities/usuario.entity';
 import { Pedido } from '../../pedido/entities/pedido.entity';
+import { Cargo } from '../../cargo/entities/cargo.entity';
 
 @Entity('empleados')
 export class Empleado {
-  @PrimaryGeneratedColumn('identity', { name: 'id_empleado' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @Column('varchar', { length: 50 })
@@ -22,8 +25,8 @@ export class Empleado {
   @Column('varchar', { length: 50 })
   apellido: string;
 
-  @Column('varchar', { length: 50 })
-  cargo: string;
+  @Column({ name: 'id_cargo' })
+  idCargo: number;
 
   @Column('varchar', { length: 20 })
   telefono: string;
@@ -39,6 +42,10 @@ export class Empleado {
 
   @DeleteDateColumn({ name: 'fecha_eliminacion' })
   fechaEliminacion: Date;
+
+  @ManyToOne(() => Cargo, (cargo) => cargo.empleados, { eager: true })
+  @JoinColumn({ name: 'id_cargo' })
+  cargo: Cargo;
 
   @OneToOne(() => Usuario, usuario => usuario.empleado)
   usuario: Usuario;

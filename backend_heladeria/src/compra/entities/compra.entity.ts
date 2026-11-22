@@ -15,7 +15,7 @@ import { CompraDetalle } from '../../compra_detalle/entities/compra_detalle.enti
 
 @Entity('compras')
 export class Compra {
-  @PrimaryGeneratedColumn('identity', { name: 'id_compra' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @Column('integer', { name: 'id_proveedor' })

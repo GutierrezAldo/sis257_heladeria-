@@ -20,7 +20,7 @@ import { compare, genSalt, hash } from 'bcryptjs';
 
 @Entity('usuarios')
 export class Usuario {
-  @PrimaryGeneratedColumn('identity', { name: 'id_usuario' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @Column('varchar', { length: 50 })

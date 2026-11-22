@@ -12,7 +12,7 @@ import { Producto } from '../../producto/entities/producto.entity';
 
 @Entity('tamanos')
 export class Tamano {
-  @PrimaryGeneratedColumn('identity', { name: 'id_tamano' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @ManyToOne(() => Producto, producto => producto.tamanos)

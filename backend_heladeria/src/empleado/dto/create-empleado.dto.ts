@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsDefined, IsInt, IsNotEmpty, IsPositive, IsString, MaxLength } from 'class-validator';
 
 export class CreateEmpleadoDto {
   @ApiProperty()
@@ -17,15 +17,11 @@ export class CreateEmpleadoDto {
   @Transform(({ value }): string | undefined => (typeof value === 'string' ? value.trim() : value))
   readonly apellido: string;
 
-  @ApiProperty({ example: 'Cajero', enum: ['Administrador', 'Cajero', 'Heladero', 'Repartidor'] })
-  @IsNotEmpty({ message: 'El cargo es obligatorio' })
-  @IsString({ message: 'El cargo debe ser de tipo cadena' })
-  @IsIn(['Administrador', 'Cajero', 'Heladero', 'Repartidor'], {
-    message: 'El cargo debe ser: Administrador, Cajero, Heladero o Repartidor',
-  })
-  @MaxLength(50, { message: 'El cargo no puede tener más de 50 caracteres' })
-  @Transform(({ value }): string | undefined => (typeof value === 'string' ? value.trim() : value))
-  readonly cargo: string;
+  @ApiProperty({ example: 1 })
+  @IsDefined({ message: 'El cargo es obligatorio' })
+  @IsInt({ message: 'El id del cargo debe ser un número entero' })
+  @IsPositive({ message: 'El id del cargo debe ser mayor a 0' })
+  readonly idCargo: number;
 
   @ApiProperty()
   @IsNotEmpty({ message: 'El teléfono es obligatorio' })

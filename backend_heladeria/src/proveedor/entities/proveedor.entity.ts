@@ -11,7 +11,7 @@ import { Compra } from '../../compra/entities/compra.entity';
 
 @Entity('proveedores')
 export class Proveedor {
-  @PrimaryGeneratedColumn('identity', { name: 'id_proveedor' })
+  @PrimaryGeneratedColumn('identity')
   id: number;
 
   @Column('varchar', { length: 20 })
