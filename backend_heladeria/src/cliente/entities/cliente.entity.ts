@@ -21,11 +21,11 @@ export class Cliente {
   @Column('varchar', { length: 150, name: 'razon_social' })
   razonSocial: string;
 
-  @Column('varchar', { length: 20 })
-  telefono: string;
+  @Column('varchar', { length: 20, nullable: true })
+  telefono?: string;
 
-  @Column('varchar', { length: 100 })
-  email: string;
+  @Column('varchar', { length: 100, nullable: true })
+  email?: string;
 
   @CreateDateColumn({ name: 'fecha_creacion' })
   fechaCreacion: Date;

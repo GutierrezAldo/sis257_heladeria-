@@ -27,6 +27,9 @@ export class Venta {
   @Column('date')
   fecha: Date;
 
+  @Column('decimal', { precision: 10, scale: 2, default: 0 })
+  descuento: number;
+
   @Column('decimal', { precision: 10, scale: 2, name: 'total_venta' })
   totalVenta: number;
 

@@ -1,43 +1,43 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Cliente } from './entities/cliente.entity';
 import { CreateClienteDto } from './dto/create-cliente.dto';
 import { UpdateClienteDto } from './dto/update-cliente.dto';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Cliente } from './entities/cliente.entity';
-import { Repository } from 'typeorm';
 
 @Injectable()
 export class ClienteService {
-  constructor(@InjectRepository(Cliente) private clientesRepository: Repository<Cliente>) {}
+  constructor(
+    @InjectRepository(Cliente)
+    private clienteRepository: Repository<Cliente>,
+  ) {}
 
-  async create(createClienteDto: CreateClienteDto): Promise<Cliente> {
-    let cliente = await this.clientesRepository.findOneBy({
-      ci: createClienteDto.ci,
-    });
-    if (cliente) throw new ConflictException('El cliente con este CI ya existe');
+  async create(dto: CreateClienteDto): Promise<Cliente> {
+    const existe = await this.clienteRepository.findOneBy({ ci: dto.ci });
+    if (existe) throw new ConflictException('El cliente con este CI ya existe');
 
-    cliente = new Cliente();
-    Object.assign(cliente, createClienteDto);
-    return this.clientesRepository.save(cliente);
+    const cliente = this.clienteRepository.create(dto);
+    return this.clienteRepository.save(cliente);
   }
 
   async findAll(): Promise<Cliente[]> {
-    return this.clientesRepository.find({ order: { razonSocial: 'ASC' } });
+    return this.clienteRepository.find({ order: { id: 'DESC' } });
   }
 
   async findOne(id: number): Promise<Cliente> {
-    const cliente = await this.clientesRepository.findOneBy({ id });
-    if (!cliente) throw new NotFoundException('El cliente no existe');
+    const cliente = await this.clienteRepository.findOneBy({ id });
+    if (!cliente) throw new NotFoundException(`Cliente ${id} no encontrado`);
     return cliente;
   }
 
-  async update(id: number, updateClienteDto: UpdateClienteDto): Promise<Cliente> {
+  async update(id: number, dto: UpdateClienteDto): Promise<Cliente> {
     const cliente = await this.findOne(id);
-    Object.assign(cliente, updateClienteDto);
-    return this.clientesRepository.save(cliente);
+    Object.assign(cliente, dto);
+    return this.clienteRepository.save(cliente);
   }
 
-  async remove(id: number): Promise<Cliente> {
+  async remove(id: number): Promise<void> {
     const cliente = await this.findOne(id);
-    return this.clientesRepository.softRemove(cliente);
+    await this.clienteRepository.softRemove(cliente);
   }
 }

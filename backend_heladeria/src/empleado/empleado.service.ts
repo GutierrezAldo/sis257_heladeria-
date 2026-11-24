@@ -1,47 +1,49 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Empleado } from './entities/empleado.entity';
 import { CreateEmpleadoDto } from './dto/create-empleado.dto';
 import { UpdateEmpleadoDto } from './dto/update-empleado.dto';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Empleado } from './entities/empleado.entity';
-import { Repository } from 'typeorm';
 
 @Injectable()
 export class EmpleadoService {
-  constructor(@InjectRepository(Empleado) private empleadosRepository: Repository<Empleado>) {}
+  constructor(
+    @InjectRepository(Empleado)
+    private empleadoRepository: Repository<Empleado>,
+  ) {}
 
-  async create(createEmpleadoDto: CreateEmpleadoDto): Promise<Empleado> {
-    let empleado = await this.empleadosRepository.findOneBy({
-      nombre: createEmpleadoDto.nombre,
-      apellido: createEmpleadoDto.apellido,
+  async create(dto: CreateEmpleadoDto): Promise<Empleado> {
+    const existe = await this.empleadoRepository.findOneBy({
+      nombre: dto.nombre,
+      apellido: dto.apellido,
     });
-    if (empleado) throw new ConflictException('El empleado ya existe');
+    if (existe) throw new ConflictException('El empleado ya existe');
 
-    empleado = new Empleado();
-    Object.assign(empleado, createEmpleadoDto);
-    return this.empleadosRepository.save(empleado);
+    const empleado = this.empleadoRepository.create(dto);
+    return this.empleadoRepository.save(empleado);
   }
 
   async findAll(): Promise<Empleado[]> {
-    return this.empleadosRepository.find({
+    return this.empleadoRepository.find({
       relations: { cargo: true },
-      order: { apellido: 'ASC' },
+      order: { id: 'DESC' },
     });
   }
 
   async findOne(id: number): Promise<Empleado> {
-    const empleado = await this.empleadosRepository.findOneBy({ id });
-    if (!empleado) throw new NotFoundException('El empleado no existe');
+    const empleado = await this.empleadoRepository.findOneBy({ id });
+    if (!empleado) throw new NotFoundException(`Empleado ${id} no encontrado`);
     return empleado;
   }
 
-  async update(id: number, updateEmpleadoDto: UpdateEmpleadoDto): Promise<Empleado> {
+  async update(id: number, dto: UpdateEmpleadoDto): Promise<Empleado> {
     const empleado = await this.findOne(id);
-    Object.assign(empleado, updateEmpleadoDto);
-    return this.empleadosRepository.save(empleado);
+    Object.assign(empleado, dto);
+    return this.empleadoRepository.save(empleado);
   }
 
-  async remove(id: number): Promise<Empleado> {
+  async remove(id: number): Promise<void> {
     const empleado = await this.findOne(id);
-    return this.empleadosRepository.softRemove(empleado);
+    await this.empleadoRepository.softRemove(empleado);
   }
 }

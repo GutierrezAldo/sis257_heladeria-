@@ -1,38 +1,38 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateProductoDto } from './dto/create-producto.dto';
-import { UpdateProductoDto } from './dto/update-producto.dto';
-import { Producto } from './entities/producto.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Producto } from './entities/producto.entity';
+import { CreateProductoDto } from './dto/create-producto.dto';
+import { UpdateProductoDto } from './dto/update-producto.dto';
 
 @Injectable()
 export class ProductoService {
-  constructor(@InjectRepository(Producto) private productosRepository: Repository<Producto>) {}
+  constructor(
+    @InjectRepository(Producto)
+    private productoRepository: Repository<Producto>,
+  ) {}
 
-  async create(createProductoDto: CreateProductoDto): Promise<Producto> {
-    let producto = await this.productosRepository.findOneBy({
-      nombre: createProductoDto.nombre,
-    });
-    if (producto) throw new ConflictException('El producto ya existe');
+  async create(dto: CreateProductoDto): Promise<Producto> {
+    const existe = await this.productoRepository.findOneBy({ nombre: dto.nombre });
+    if (existe) throw new ConflictException('El producto ya existe');
 
-    producto = new Producto();
-    Object.assign(producto, createProductoDto);
-    return this.productosRepository.save(producto);
+    const producto = this.productoRepository.create({ ...dto, estado: 'ACTIVO' });
+    return this.productoRepository.save(producto);
   }
 
   async findAll(): Promise<Producto[]> {
-    return this.productosRepository.find({
+    return this.productoRepository.find({
       relations: {
         sabores: true,
         tamanos: true,
         presentaciones: true,
       },
-      order: { nombre: 'ASC' },
+      order: { id: 'DESC' },
     });
   }
 
   async findOne(id: number): Promise<Producto> {
-    const producto = await this.productosRepository.findOne({
+    const producto = await this.productoRepository.findOne({
       where: { id },
       relations: {
         sabores: true,
@@ -40,18 +40,18 @@ export class ProductoService {
         presentaciones: true,
       },
     });
-    if (!producto) throw new NotFoundException('El producto no existe');
+    if (!producto) throw new NotFoundException(`Producto ${id} no encontrado`);
     return producto;
   }
 
-  async update(id: number, updateProductoDto: UpdateProductoDto): Promise<Producto> {
+  async update(id: number, dto: UpdateProductoDto): Promise<Producto> {
     const producto = await this.findOne(id);
-    Object.assign(producto, updateProductoDto);
-    return this.productosRepository.save(producto);
+    Object.assign(producto, dto);
+    return this.productoRepository.save(producto);
   }
 
-  async remove(id: number): Promise<Producto> {
+  async remove(id: number): Promise<void> {
     const producto = await this.findOne(id);
-    return this.productosRepository.softRemove(producto);
+    await this.productoRepository.softRemove(producto);
   }
-} 
+}
