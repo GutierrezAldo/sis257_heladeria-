@@ -20,7 +20,7 @@ const clientesFiltrados = computed(() => {
     (cliente) =>
       cliente.ci.toLowerCase().includes(busqueda.value.toLowerCase()) ||
       cliente.razonSocial.toLowerCase().includes(busqueda.value.toLowerCase()) ||
-      cliente.email.toLowerCase().includes(busqueda.value.toLowerCase()),
+      (cliente.email || '').toLowerCase().includes(busqueda.value.toLowerCase()),
   )
 })
 

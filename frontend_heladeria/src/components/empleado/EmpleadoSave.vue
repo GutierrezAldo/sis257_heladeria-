@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import type { Empleado } from '@/models/empleado'
-import { computed, ref, watch } from 'vue'
+import type { Cargo, Empleado } from '@/models/empleado'
+import { computed, onMounted, ref, watch } from 'vue'
 import http from '@/plugins/axios'
 import { Button, Dialog, InputText, Select } from 'primevue'
 
-const cargos = ['Administrador', 'Cajero', 'Heladero', 'Repartidor']
+const cargos = ref<Cargo[]>([])
+
+async function obtenerCargos() {
+  cargos.value = await http.get('cargos').then((res) => res.data)
+}
+
+onMounted(() => {
+  obtenerCargos()
+})
 
 const ENDPOINT = 'empleados'
 const props = defineProps({
@@ -42,7 +50,7 @@ async function handleSave() {
     const body = {
       nombre: empleado.value.nombre,
       apellido: empleado.value.apellido,
-      cargo: empleado.value.cargo,
+      idCargo: empleado.value.idCargo,
       telefono: empleado.value.telefono,
       direccion: empleado.value.direccion,
     }
@@ -89,14 +97,16 @@ async function handleSave() {
           autocomplete="off"
         />
       </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="cargo" class="font-semibold w-3">Cargo</label>
+      <div class="flex flex-col gap-1 mb-4">
+        <label for="cargo" class="font-semibold">Cargo <span class="text-red-500">*</span></label>
         <Select
           id="cargo"
-          v-model="empleado.cargo"
+          v-model="empleado.idCargo"
           :options="cargos"
+          optionLabel="nombre"
+          optionValue="id"
           placeholder="Seleccione un cargo"
-          class="flex-auto"
+          class="w-full"
         />
       </div>
       <div class="flex items-center gap-4 mb-4">

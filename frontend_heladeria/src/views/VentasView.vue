@@ -7,6 +7,7 @@ import type { Producto } from '@/models/producto'
 import type { Cliente } from '@/models/cliente'
 import type { ItemCarrito, Venta } from '@/models/venta'
 import VentaDetalleModal from '@/components/venta/VentaDetalleModal.vue'
+import ClienteSave from '@/components/cliente/ClienteSave.vue'
 import { Button, InputNumber, Select } from 'primevue'
 
 const authStore = useAuthStore()
@@ -18,11 +19,27 @@ const clienteSeleccionado = ref<number | null>(null)
 const carrito = ref<ItemCarrito[]>([])
 const procesando = ref(false)
 const mostrarDetalle = ref(false)
+const mostrarNuevoCliente = ref(false)
 const ventaSeleccionada = ref<Venta | null>(null)
 
 function verDetalle(venta: Venta) {
   ventaSeleccionada.value = venta
   mostrarDetalle.value = true
+}
+
+function seleccionarSinDatos() {
+  const sn = clientes.value.find((c) => c.ci === '0')
+  if (sn) clienteSeleccionado.value = sn.id
+}
+
+async function onClienteGuardado() {
+  mostrarNuevoCliente.value = false
+  const resCli = await http.get('clientes')
+  clientes.value = resCli.data
+  const primerCliente = clientes.value[0]
+  if (primerCliente) {
+    clienteSeleccionado.value = primerCliente.id
+  }
 }
 
 async function cargarDatos() {
@@ -83,31 +100,16 @@ async function registrarVenta() {
     const payload = parseJwt(authStore.token || '')
     const idUsuario = payload.sub
 
-    // 1. Crear la cabecera de la venta
     const ventaBody = {
       idUsuario,
       idCliente: clienteSeleccionado.value,
-      fecha: new Date().toISOString().split('T')[0],
-      totalVenta: totalVenta.value,
-      estado: 'COMPLETADA',
-    }
-    const resVenta = await http.post('ventas', ventaBody)
-    const idVenta = resVenta.data.id
-
-    // 2. Guardar cada detalle y descontar el stock del producto
-    for (const item of carrito.value) {
-      await http.post('venta-detalles', {
-        idVenta,
+      descuento: 0,
+      detalles: carrito.value.map((item) => ({
         idProducto: item.producto.id,
         cantidad: item.cantidad,
-        precioUnitario: Number(item.producto.precio),
-        total: item.subtotal,
-      })
-
-      await http.patch(`productos/${item.producto.id}`, {
-        stock: item.producto.stock - item.cantidad,
-      })
+      })),
     }
+    await http.post('ventas', ventaBody)
 
     alert('¡Venta registrada exitosamente!')
     carrito.value = []
@@ -167,15 +169,30 @@ onMounted(() => {
           <h4 class="mb-3">Detalle de Venta</h4>
 
           <div class="mb-3">
-            <label class="font-weight-bold d-block mb-1">Cliente:</label>
-            <Select
-              v-model="clienteSeleccionado"
-              :options="clientes"
-              optionLabel="razonSocial"
-              optionValue="id"
-              placeholder="Seleccione un cliente"
-              class="w-100"
-            />
+            <label class="font-semibold d-block mb-1">Cliente <span class="text-danger">*</span></label>
+            <div class="d-flex gap-2">
+              <Select
+                v-model="clienteSeleccionado"
+                :options="clientes"
+                optionLabel="razonSocial"
+                optionValue="id"
+                filter
+                placeholder="Buscar cliente..."
+                class="flex-grow-1"
+              />
+              <Button
+                icon="pi pi-user-plus"
+                severity="success"
+                title="Nuevo Cliente"
+                @click="mostrarNuevoCliente = true"
+              />
+              <Button
+                label="S/N"
+                severity="secondary"
+                title="Cliente sin datos"
+                @click="seleccionarSinDatos"
+              />
+            </div>
           </div>
 
           <table class="table table-sm mt-3">
@@ -276,6 +293,13 @@ onMounted(() => {
       :mostrar="mostrarDetalle"
       :venta="ventaSeleccionada"
       @close="mostrarDetalle = false"
+    />
+
+    <ClienteSave
+      :mostrar="mostrarNuevoCliente"
+      :modoEdicion="false"
+      @guardar="onClienteGuardado"
+      @close="mostrarNuevoCliente = false"
     />
   </div>
 </template>

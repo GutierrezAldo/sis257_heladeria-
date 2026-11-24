@@ -20,7 +20,7 @@ const empleadosFiltrados = computed(() => {
     (empleado) =>
       empleado.nombre.toLowerCase().includes(busqueda.value.toLowerCase()) ||
       empleado.apellido.toLowerCase().includes(busqueda.value.toLowerCase()) ||
-      empleado.cargo.toLowerCase().includes(busqueda.value.toLowerCase()) ||
+      (empleado.cargo?.nombre || '').toLowerCase().includes(busqueda.value.toLowerCase()) ||
       empleado.telefono.toLowerCase().includes(busqueda.value.toLowerCase()),
   )
 })
@@ -73,7 +73,7 @@ defineExpose({ obtenerLista })
           <td>{{ index + 1 }}</td>
           <td>{{ empleado.nombre }}</td>
           <td>{{ empleado.apellido }}</td>
-          <td>{{ empleado.cargo }}</td>
+          <td>{{ empleado.cargo?.nombre }}</td>
           <td>{{ empleado.telefono }}</td>
           <td>{{ empleado.direccion }}</td>
           <td>

@@ -2,7 +2,7 @@
 import type { Producto } from '@/models/producto'
 import { computed, ref, watch } from 'vue'
 import http from '@/plugins/axios'
-import { Button, Dialog, InputNumber, InputText, Textarea } from 'primevue'
+import { Button, Dialog, InputNumber, InputText, Select } from 'primevue'
 
 const ENDPOINT = 'productos'
 const props = defineProps({
@@ -59,49 +59,33 @@ async function handleSave() {
       :header="props.modoEdicion ? 'Editar Producto' : 'Crear Producto'"
       style="width: 28rem"
     >
-      <div class="flex items-center gap-4 mb-4">
-        <label for="nombre" class="font-semibold w-3">Nombre</label>
-        <InputText
-          id="nombre"
-          v-model="producto.nombre"
-          class="flex-auto"
-          autocomplete="off"
-          autofocus
-        />
-      </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="precio" class="font-semibold w-3">Precio</label>
-        <InputNumber
-          id="precio"
-          v-model="producto.precio"
-          :min="0.01"
-          :minFractionDigits="2"
-          :maxFractionDigits="2"
-          class="flex-auto"
-        />
-      </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="stock" class="font-semibold w-3">Stock</label>
-        <InputNumber id="stock" v-model="producto.stock" :min="0" class="flex-auto" />
-      </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="estado" class="font-semibold w-3">Estado</label>
-        <InputText
-          id="estado"
-          v-model="producto.estado"
-          class="flex-auto"
-          placeholder="ACTIVO"
-          autocomplete="off"
-        />
-      </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="imagen" class="font-semibold w-3">Imagen URL</label>
-        <Textarea
-          id="imagen"
-          v-model="producto.imagen"
-          class="flex-auto"
-          autocomplete="off"
-        />
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="nombre" class="font-semibold">Nombre <span class="text-red-500">*</span></label>
+          <InputText id="nombre" v-model="producto.nombre" autocomplete="off" autofocus />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="precio" class="font-semibold">Precio (Bs.) <span class="text-red-500">*</span></label>
+            <InputNumber id="precio" v-model="producto.precio" :min="0.1" :minFractionDigits="2" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="stock" class="font-semibold">Stock <span class="text-red-500">*</span></label>
+            <InputNumber id="stock" v-model="producto.stock" :min="0" />
+          </div>
+        </div>
+
+        <div v-if="props.modoEdicion" class="flex flex-col gap-1">
+          <label for="estado" class="font-semibold">Estado <span class="text-red-500">*</span></label>
+          <Select id="estado" v-model="producto.estado" :options="['ACTIVO', 'INACTIVO']" />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="imagen" class="font-semibold">URL Imagen</label>
+          <InputText id="imagen" v-model="producto.imagen" placeholder="/images/product-1.jpg" />
+        </div>
       </div>
       <div class="flex justify-end gap-2">
         <Button
