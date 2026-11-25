@@ -76,69 +76,71 @@ async function handleSave() {
       :header="props.modoEdicion ? 'Editar Empleado' : 'Crear Empleado'"
       style="width: 28rem"
     >
-      <div class="flex items-center gap-4 mb-4">
-        <label for="nombre" class="font-semibold w-3">Nombre</label>
-        <InputText
-          id="nombre"
-          v-model="empleado.nombre"
-          class="flex-auto"
-          maxlength="50"
-          autocomplete="off"
-          autofocus
-        />
-      </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="apellido" class="font-semibold w-3">Apellido</label>
-        <InputText
-          id="apellido"
-          v-model="empleado.apellido"
-          class="flex-auto"
-          maxlength="50"
-          autocomplete="off"
-        />
-      </div>
-      <div class="flex flex-col gap-1 mb-4">
-        <label for="cargo" class="font-semibold">Cargo <span class="text-red-500">*</span></label>
-        <Select
-          id="cargo"
-          v-model="empleado.idCargo"
-          :options="cargos"
-          optionLabel="nombre"
-          optionValue="id"
-          placeholder="Seleccione un cargo"
-          class="w-full"
-        />
-      </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="telefono" class="font-semibold w-3">Teléfono</label>
-        <InputText
-          id="telefono"
-          v-model="empleado.telefono"
-          class="flex-auto"
-          maxlength="20"
-          autocomplete="off"
-          @input="soloNumeros"
-        />
-      </div>
-      <div class="flex items-center gap-4 mb-4">
-        <label for="direccion" class="font-semibold w-3">Dirección</label>
-        <InputText
-          id="direccion"
-          v-model="empleado.direccion"
-          class="flex-auto"
-          maxlength="150"
-          autocomplete="off"
-        />
-      </div>
-      <div class="flex justify-end gap-2">
-        <Button
-          type="button"
-          label="Cancelar"
-          icon="pi pi-times"
-          severity="secondary"
-          @click="dialogVisible = false"
-        ></Button>
-        <Button type="button" label="Guardar" icon="pi pi-save" @click="handleSave"></Button>
+      <div class="d-flex flex-column">
+        <div class="mb-3">
+          <label for="nombre" class="form-label font-weight-bold">Nombre <span class="text-danger">*</span></label>
+          <InputText
+            id="nombre"
+            v-model="empleado.nombre"
+            class="w-100"
+            maxlength="50"
+            autocomplete="off"
+            autofocus
+          />
+        </div>
+        <div class="mb-3">
+          <label for="apellido" class="form-label font-weight-bold">Apellido <span class="text-danger">*</span></label>
+          <InputText
+            id="apellido"
+            v-model="empleado.apellido"
+            class="w-100"
+            maxlength="50"
+            autocomplete="off"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="cargo" class="form-label font-weight-bold">Cargo <span class="text-danger">*</span></label>
+          <Select
+            id="cargo"
+            v-model="empleado.idCargo"
+            :options="cargos"
+            optionLabel="nombre"
+            optionValue="id"
+            placeholder="Seleccione un cargo"
+            class="w-100"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="telefono" class="form-label font-weight-bold">Teléfono <span class="text-danger">*</span></label>
+          <InputText
+            id="telefono"
+            v-model="empleado.telefono"
+            class="w-100"
+            maxlength="20"
+            autocomplete="off"
+            @input="soloNumeros"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="direccion" class="form-label font-weight-bold">Dirección <span class="text-danger">*</span></label>
+          <InputText
+            id="direccion"
+            v-model="empleado.direccion"
+            class="w-100"
+            maxlength="150"
+            autocomplete="off"
+          />
+        </div>
+        <div class="d-flex justify-content-end mt-2" style="gap: 0.5rem">
+          <Button
+            type="button"
+            label="Cancelar"
+            icon="pi pi-times"
+            severity="secondary"
+            @click="dialogVisible = false"
+          />
+          <Button type="button" label="Guardar" icon="pi pi-save" @click="handleSave" />
+        </div>
       </div>
     </Dialog>
   </div>

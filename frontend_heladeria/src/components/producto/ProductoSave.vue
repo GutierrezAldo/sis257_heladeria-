@@ -59,43 +59,37 @@ async function handleSave() {
       :header="props.modoEdicion ? 'Editar Producto' : 'Crear Producto'"
       style="width: 28rem"
     >
-      <div class="flex flex-col gap-3">
-        <div class="flex flex-col gap-1">
-          <label for="nombre" class="font-semibold">Nombre <span class="text-red-500">*</span></label>
-          <InputText id="nombre" v-model="producto.nombre" autocomplete="off" autofocus />
+      <div class="d-flex flex-column">
+        <div class="mb-3">
+          <label for="nombre" class="form-label font-weight-bold">Nombre <span class="text-danger">*</span></label>
+          <InputText id="nombre" v-model="producto.nombre" class="w-100" autocomplete="off" autofocus />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="flex flex-col gap-1">
-            <label for="precio" class="font-semibold">Precio (Bs.) <span class="text-red-500">*</span></label>
-            <InputNumber id="precio" v-model="producto.precio" :min="0.1" :minFractionDigits="2" />
+        <div class="row mb-3">
+          <div class="col-6">
+            <label for="precio" class="form-label font-weight-bold">Precio (Bs.) <span class="text-danger">*</span></label>
+            <InputNumber id="precio" v-model="producto.precio" :min="0.1" :minFractionDigits="2" class="w-100" inputClass="w-100" />
           </div>
-
-          <div class="flex flex-col gap-1">
-            <label for="stock" class="font-semibold">Stock <span class="text-red-500">*</span></label>
-            <InputNumber id="stock" v-model="producto.stock" :min="0" />
+          <div class="col-6">
+            <label for="stock" class="form-label font-weight-bold">Stock <span class="text-danger">*</span></label>
+            <InputNumber id="stock" v-model="producto.stock" :min="0" class="w-100" inputClass="w-100" />
           </div>
         </div>
 
-        <div v-if="props.modoEdicion" class="flex flex-col gap-1">
-          <label for="estado" class="font-semibold">Estado <span class="text-red-500">*</span></label>
-          <Select id="estado" v-model="producto.estado" :options="['ACTIVO', 'INACTIVO']" />
+        <div v-if="props.modoEdicion" class="mb-3">
+          <label for="estado" class="form-label font-weight-bold">Estado <span class="text-danger">*</span></label>
+          <Select id="estado" v-model="producto.estado" :options="['ACTIVO', 'INACTIVO']" class="w-100" />
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label for="imagen" class="font-semibold">URL Imagen</label>
-          <InputText id="imagen" v-model="producto.imagen" placeholder="/images/product-1.jpg" />
+        <div class="mb-3">
+          <label for="imagen" class="form-label font-weight-bold">URL Imagen</label>
+          <InputText id="imagen" v-model="producto.imagen" class="w-100" placeholder="/images/product-1.jpg" />
         </div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <Button
-          type="button"
-          label="Cancelar"
-          icon="pi pi-times"
-          severity="secondary"
-          @click="dialogVisible = false"
-        ></Button>
-        <Button type="button" label="Guardar" icon="pi pi-save" @click="handleSave"></Button>
+
+        <div class="d-flex justify-content-end mt-2" style="gap: 0.5rem">
+          <Button type="button" label="Cancelar" icon="pi pi-times" severity="secondary" @click="dialogVisible = false" />
+          <Button type="button" label="Guardar" icon="pi pi-save" @click="handleSave" />
+        </div>
       </div>
     </Dialog>
   </div>

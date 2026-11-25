@@ -58,36 +58,31 @@ async function handleSave() {
       :header="props.modoEdicion ? 'Editar Cliente' : 'Crear Cliente'"
       style="width: 28rem"
     >
-      <div class="flex flex-col gap-3">
-        <div class="flex flex-col gap-1">
-          <label for="ci" class="font-semibold">CI / NIT <span class="text-red-500">*</span></label>
-          <InputText id="ci" v-model="cliente.ci" autocomplete="off" autofocus />
+      <div class="d-flex flex-column">
+        <div class="mb-3">
+          <label for="ci" class="form-label font-weight-bold">CI / NIT <span class="text-danger">*</span></label>
+          <InputText id="ci" v-model="cliente.ci" class="w-100" autocomplete="off" autofocus />
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label for="razonSocial" class="font-semibold">Razón Social <span class="text-red-500">*</span></label>
-          <InputText id="razonSocial" v-model="cliente.razonSocial" autocomplete="off" />
+        <div class="mb-3">
+          <label for="razonSocial" class="form-label font-weight-bold">Razón Social <span class="text-danger">*</span></label>
+          <InputText id="razonSocial" v-model="cliente.razonSocial" class="w-100" autocomplete="off" />
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label for="telefono" class="font-semibold">Teléfono</label>
-          <InputText id="telefono" v-model="cliente.telefono" autocomplete="off" />
+        <div class="mb-3">
+          <label for="telefono" class="form-label font-weight-bold">Teléfono</label>
+          <InputText id="telefono" v-model="cliente.telefono" class="w-100" autocomplete="off" />
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label for="email" class="font-semibold">Email</label>
-          <InputText id="email" v-model="cliente.email" type="email" autocomplete="off" />
+        <div class="mb-3">
+          <label for="email" class="form-label font-weight-bold">Email</label>
+          <InputText id="email" v-model="cliente.email" type="email" class="w-100" autocomplete="off" />
         </div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <Button
-          type="button"
-          label="Cancelar"
-          icon="pi pi-times"
-          severity="secondary"
-          @click="dialogVisible = false"
-        ></Button>
-        <Button type="button" label="Guardar" icon="pi pi-save" @click="handleSave"></Button>
+
+        <div class="d-flex justify-content-end mt-2" style="gap: 0.5rem">
+          <Button type="button" label="Cancelar" icon="pi pi-times" severity="secondary" @click="dialogVisible = false" />
+          <Button type="button" label="Guardar" icon="pi pi-save" @click="handleSave" />
+        </div>
       </div>
     </Dialog>
   </div>

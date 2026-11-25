@@ -27,9 +27,18 @@ function verDetalle(venta: Venta) {
   mostrarDetalle.value = true
 }
 
+const esClienteSinDatos = computed(() => {
+  const sn = clientes.value.find((c) => String(c.ci).trim() === '0')
+  return sn ? clienteSeleccionado.value === sn.id : false
+})
+
 function seleccionarSinDatos() {
-  const sn = clientes.value.find((c) => c.ci === '0')
-  if (sn) clienteSeleccionado.value = sn.id
+  const sn = clientes.value.find((c) => String(c.ci).trim() === '0')
+  if (sn) {
+    clienteSeleccionado.value = sn.id
+  } else {
+    alert('No existe el cliente con CI 0 en la base de datos')
+  }
 }
 
 async function onClienteGuardado() {
@@ -188,7 +197,7 @@ onMounted(() => {
               />
               <Button
                 label="S/N"
-                severity="secondary"
+                :severity="esClienteSinDatos ? 'success' : 'secondary'"
                 title="Cliente sin datos"
                 @click="seleccionarSinDatos"
               />
