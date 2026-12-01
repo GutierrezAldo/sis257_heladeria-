@@ -8,14 +8,15 @@ import type { Cliente } from '@/models/cliente'
 import type { ItemCarrito, Venta } from '@/models/venta'
 import VentaDetalleModal from '@/components/venta/VentaDetalleModal.vue'
 import ClienteSave from '@/components/cliente/ClienteSave.vue'
-import { Button, InputNumber, Select } from 'primevue'
+import { AutoComplete, Button, InputNumber } from 'primevue'
 
 const authStore = useAuthStore()
 
 const productos = ref<Producto[]>([])
-const clientes = ref<Cliente[]>([])
 const ventas = ref<Venta[]>([])
-const clienteSeleccionado = ref<number | null>(null)
+const clienteSeleccionado = ref<Cliente | null>(null)
+const clientesSugeridos = ref<Cliente[]>([])
+const descuento = ref(0)
 const carrito = ref<ItemCarrito[]>([])
 const procesando = ref(false)
 const mostrarDetalle = ref(false)
@@ -28,14 +29,20 @@ function verDetalle(venta: Venta) {
 }
 
 const esClienteSinDatos = computed(() => {
-  const sn = clientes.value.find((c) => String(c.ci).trim() === '0')
-  return sn ? clienteSeleccionado.value === sn.id : false
+  return String(clienteSeleccionado.value?.ci || '').trim() === '0'
 })
 
-function seleccionarSinDatos() {
-  const sn = clientes.value.find((c) => String(c.ci).trim() === '0')
+async function buscarClientes(event: { query: string }) {
+  clientesSugeridos.value = await http
+    .get('clientes/buscar', { params: { q: event.query } })
+    .then((res) => res.data)
+}
+
+async function seleccionarSinDatos() {
+  const res = await http.get('clientes/buscar', { params: { q: '0' } }).then((r) => r.data)
+  const sn = res.find((c: Cliente) => String(c.ci).trim() === '0')
   if (sn) {
-    clienteSeleccionado.value = sn.id
+    clienteSeleccionado.value = sn
   } else {
     alert('No existe el cliente con CI 0 en la base de datos')
   }
@@ -43,23 +50,22 @@ function seleccionarSinDatos() {
 
 async function onClienteGuardado() {
   mostrarNuevoCliente.value = false
-  const resCli = await http.get('clientes')
-  clientes.value = resCli.data
-  const primerCliente = clientes.value[0]
-  if (primerCliente) {
-    clienteSeleccionado.value = primerCliente.id
-  }
+  const res = await http.get('clientes/buscar', { params: { q: '' } }).then((r) => r.data)
+  if (res.length > 0) clienteSeleccionado.value = res[0]
+}
+
+async function obtenerProductos() {
+  const resProd = await http.get('productos')
+  productos.value = resProd.data.filter((p: Producto) => p.estado === 'ACTIVO' && p.stock > 0)
+}
+
+async function obtenerVentas() {
+  const resVen = await http.get('ventas')
+  ventas.value = resVen.data
 }
 
 async function cargarDatos() {
-  const [resProd, resCli, resVen] = await Promise.all([
-    http.get('productos'),
-    http.get('clientes'),
-    http.get('ventas'),
-  ])
-  productos.value = resProd.data.filter((p: Producto) => p.estado === 'ACTIVO' && p.stock > 0)
-  clientes.value = resCli.data
-  ventas.value = resVen.data
+  await Promise.all([obtenerProductos(), obtenerVentas()])
 }
 
 function agregarAlCarrito(producto: Producto) {
@@ -86,42 +92,43 @@ function actualizarSubtotal(item: ItemCarrito) {
   item.subtotal = Number((item.cantidad * Number(item.producto.precio)).toFixed(2))
 }
 
-function quitarDelCarrito(index: number) {
-  carrito.value.splice(index, 1)
-}
+const totalBruto = computed(() => {
+  return carrito.value.reduce((acc, item) => acc + item.subtotal, 0)
+})
 
-const totalVenta = computed(() => {
-  return Number(carrito.value.reduce((acc, item) => acc + item.subtotal, 0).toFixed(2))
+const totalFinal = computed(() => {
+  const desc = Number(descuento.value || 0)
+  return Math.max(0, totalBruto.value - desc)
 })
 
 async function registrarVenta() {
-  if (!clienteSeleccionado.value) {
-    alert('Debe seleccionar un cliente')
+  if (!clienteSeleccionado.value?.id) {
+    alert('Seleccione un cliente')
     return
   }
   if (carrito.value.length === 0) {
-    alert('Debe agregar al menos un producto al carrito')
+    alert('Agregue al menos un producto')
     return
   }
 
   procesando.value = true
   try {
     const payload = parseJwt(authStore.token || '')
-    const idUsuario = payload.sub
+    const idUsuario = payload.sub || 1
 
-    const ventaBody = {
+    await http.post('ventas', {
+      idCliente: clienteSeleccionado.value.id,
       idUsuario,
-      idCliente: clienteSeleccionado.value,
-      descuento: 0,
+      descuento: Number(descuento.value || 0),
       detalles: carrito.value.map((item) => ({
         idProducto: item.producto.id,
         cantidad: item.cantidad,
       })),
-    }
-    await http.post('ventas', ventaBody)
+    })
 
     alert('¡Venta registrada exitosamente!')
     carrito.value = []
+    descuento.value = 0
     clienteSeleccionado.value = null
     await cargarDatos()
   } catch (error: any) {
@@ -178,17 +185,24 @@ onMounted(() => {
           <h4 class="mb-3">Detalle de Venta</h4>
 
           <div class="mb-3">
-            <label class="font-semibold d-block mb-1">Cliente <span class="text-danger">*</span></label>
-            <div class="d-flex gap-2">
-              <Select
+            <label class="form-label font-weight-bold d-block">
+              Cliente <span class="text-danger">*</span>
+            </label>
+            <div class="d-flex" style="gap: 0.5rem">
+              <AutoComplete
                 v-model="clienteSeleccionado"
-                :options="clientes"
+                :suggestions="clientesSugeridos"
                 optionLabel="razonSocial"
-                optionValue="id"
-                filter
-                placeholder="Buscar cliente..."
+                placeholder="Buscar por nombre o CI..."
+                forceSelection
                 class="flex-grow-1"
-              />
+                inputClass="w-100"
+                @complete="buscarClientes"
+              >
+                <template #option="{ option }">
+                  <div>{{ option.razonSocial }} <small class="text-muted">({{ option.ci }})</small></div>
+                </template>
+              </AutoComplete>
               <Button
                 icon="pi pi-user-plus"
                 severity="success"
@@ -204,57 +218,64 @@ onMounted(() => {
             </div>
           </div>
 
-          <table class="table table-sm mt-3">
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th style="width: 90px">Cant.</th>
-                <th>Subtotal</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, index) in carrito" :key="item.producto.id">
-                <td class="align-middle">{{ item.producto.nombre }}</td>
-                <td class="align-middle">
-                  <InputNumber
-                    v-model="item.cantidad"
-                    :min="1"
-                    :max="item.producto.stock"
-                    :inputStyle="{ width: '60px', padding: '4px' }"
-                    @update:modelValue="actualizarSubtotal(item)"
-                  />
-                </td>
-                <td class="align-middle">Bs. {{ item.subtotal.toFixed(2) }}</td>
-                <td class="align-middle">
-                  <Button
-                    icon="pi pi-trash"
-                    severity="danger"
-                    text
-                    size="small"
-                    @click="quitarDelCarrito(index)"
-                  />
-                </td>
-              </tr>
-              <tr v-if="carrito.length === 0">
-                <td colspan="4" class="text-center text-muted py-3">El carrito está vacío</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
-            <h4 class="mb-0">Total:</h4>
-            <h4 class="mb-0 text-primary font-weight-bold">Bs. {{ totalVenta.toFixed(2) }}</h4>
+          <div v-for="(item, index) in carrito" :key="item.producto.id" class="border-bottom py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ item.producto.nombre }}</strong>
+                <div class="small text-muted">
+                  Bs. {{ item.producto.precio }} | Stock disp.: <strong>{{ item.producto.stock }}</strong>
+                </div>
+              </div>
+              <div class="d-flex align-items-center" style="gap: 0.5rem">
+                <InputNumber
+                  v-model="item.cantidad"
+                  :min="1"
+                  :max="item.producto.stock"
+                  showButtons
+                  buttonLayout="horizontal"
+                  :inputStyle="{ width: '3rem', textAlign: 'center' }"
+                  @update:modelValue="actualizarSubtotal(item)"
+                />
+                <Button icon="pi pi-trash" severity="danger" text @click="carrito.splice(index, 1)" />
+              </div>
+            </div>
+          </div>
+          <div v-if="carrito.length === 0" class="text-center text-muted py-3">
+            El carrito está vacío
           </div>
 
-          <Button
-            label="Registrar Venta"
-            icon="pi pi-check"
-            class="w-100 mt-4"
-            :loading="procesando"
-            :disabled="carrito.length === 0 || !clienteSeleccionado"
-            @click="registrarVenta"
-          />
+          <div class="mt-3 pt-2 border-top">
+            <div class="d-flex justify-content-between mb-2">
+              <span>Subtotal:</span>
+              <strong>Bs. {{ totalBruto.toFixed(2) }}</strong>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label for="descuento" class="mb-0">Descuento / Promo (Bs.):</label>
+              <InputNumber
+                id="descuento"
+                v-model="descuento"
+                :min="0"
+                :max="totalBruto"
+                :minFractionDigits="2"
+                :inputStyle="{ width: '7rem', textAlign: 'right' }"
+              />
+            </div>
+
+            <div class="d-flex justify-content-between mb-3 h5">
+              <span>Total a Pagar:</span>
+              <strong class="text-primary">Bs. {{ totalFinal.toFixed(2) }}</strong>
+            </div>
+
+            <Button
+              label="Confirmar Venta"
+              icon="pi pi-check"
+              class="w-100"
+              :loading="procesando"
+              :disabled="carrito.length === 0 || !clienteSeleccionado"
+              @click="registrarVenta"
+            />
+          </div>
         </div>
       </div>
     </div>

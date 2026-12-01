@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ClienteService } from './cliente.service';
@@ -19,6 +19,11 @@ export class ClienteController {
   @Get()
   findAll() {
     return this.clienteService.findAll();
+  }
+
+  @Get('buscar')
+  buscar(@Query('q') q: string) {
+    return this.clienteService.buscar(q || '');
   }
 
   @Get(':id')

@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { Cliente } from './entities/cliente.entity';
 import { CreateClienteDto } from './dto/create-cliente.dto';
 import { UpdateClienteDto } from './dto/update-cliente.dto';
@@ -22,6 +22,17 @@ export class ClienteService {
 
   async findAll(): Promise<Cliente[]> {
     return this.clienteRepository.find({ order: { id: 'DESC' } });
+  }
+
+  async buscar(q: string): Promise<Cliente[]> {
+    return this.clienteRepository.find({
+      where: [
+        { razonSocial: ILike(`%${q}%`) },
+        { ci: ILike(`%${q}%`) },
+      ],
+      take: 10,
+      order: { razonSocial: 'ASC' },
+    });
   }
 
   async findOne(id: number): Promise<Cliente> {
