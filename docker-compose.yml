@@ -1,0 +1,53 @@
+services:
+  db-heladeria:
+    image: postgres:18-alpine
+    container_name: db-heladeria
+    restart: always
+    ports:
+      - "5434:5432"
+    networks:
+      - net-heladeria
+    environment:
+      POSTGRES_DB: sis257_heladeria
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+    volumes:
+      - ./pgdata:/var/lib/postgresql
+
+  backend-heladeria:
+    depends_on:
+      - db-heladeria
+    image: be-heladeria
+    container_name: api-heladeria
+    restart: unless-stopped
+    build:
+      context: ./backend_heladeria
+    env_file:
+      - ./backend_heladeria/.env
+    environment:
+      DB_HOST: db-heladeria
+    ports:
+      - "3000:3000"
+    networks:
+      - net-heladeria
+
+  frontend-heladeria:
+    depends_on:
+      - backend-heladeria
+    image: fe-heladeria
+    container_name: app-heladeria
+    restart: unless-stopped
+    build:
+      context: ./frontend_heladeria
+      dockerfile: Dockerfile
+      args:
+        VITE_BASE_URL_ENDPOINT: http://localhost:3000/api/v1
+    ports:
+      - "85:85"
+    networks:
+      - net-heladeria
+
+networks:
+  net-heladeria:
+    name: net-heladeria
+    driver: bridge
