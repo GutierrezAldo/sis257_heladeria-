@@ -8,7 +8,7 @@ import type { Cliente } from '@/models/cliente'
 import type { ItemCarrito, Venta } from '@/models/venta'
 import VentaDetalleModal from '@/components/venta/VentaDetalleModal.vue'
 import ClienteSave from '@/components/cliente/ClienteSave.vue'
-import { AutoComplete, Button, InputNumber } from 'primevue'
+import { AutoComplete, Button, InputNumber, Select } from 'primevue'
 
 const authStore = useAuthStore()
 
@@ -16,7 +16,8 @@ const productos = ref<Producto[]>([])
 const ventas = ref<Venta[]>([])
 const clienteSeleccionado = ref<Cliente | null>(null)
 const clientesSugeridos = ref<Cliente[]>([])
-const descuento = ref(0)
+const tipoDescuento = ref<'BS' | 'PCT'>('BS')
+const valorDescuento = ref(0)
 const carrito = ref<ItemCarrito[]>([])
 const procesando = ref(false)
 const mostrarDetalle = ref(false)
@@ -96,9 +97,17 @@ const totalBruto = computed(() => {
   return carrito.value.reduce((acc, item) => acc + item.subtotal, 0)
 })
 
+const descuentoCalculado = computed(() => {
+  const val = Number(valorDescuento.value || 0)
+  if (tipoDescuento.value === 'PCT') {
+    const pct = Math.min(100, Math.max(0, val))
+    return Number(((totalBruto.value * pct) / 100).toFixed(2))
+  }
+  return Math.min(totalBruto.value, Math.max(0, val))
+})
+
 const totalFinal = computed(() => {
-  const desc = Number(descuento.value || 0)
-  return Math.max(0, totalBruto.value - desc)
+  return Math.max(0, totalBruto.value - descuentoCalculado.value)
 })
 
 async function registrarVenta() {
@@ -119,7 +128,7 @@ async function registrarVenta() {
     await http.post('ventas', {
       idCliente: clienteSeleccionado.value.id,
       idUsuario,
-      descuento: Number(descuento.value || 0),
+      descuento: descuentoCalculado.value,
       detalles: carrito.value.map((item) => ({
         idProducto: item.producto.id,
         cantidad: item.cantidad,
@@ -128,7 +137,7 @@ async function registrarVenta() {
 
     alert('¡Venta registrada exitosamente!')
     carrito.value = []
-    descuento.value = 0
+    valorDescuento.value = 0
     clienteSeleccionado.value = null
     await cargarDatos()
   } catch (error: any) {
@@ -251,15 +260,30 @@ onMounted(() => {
             </div>
 
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <label for="descuento" class="mb-0">Descuento / Promo (Bs.):</label>
-              <InputNumber
-                id="descuento"
-                v-model="descuento"
-                :min="0"
-                :max="totalBruto"
-                :minFractionDigits="2"
-                :inputStyle="{ width: '7rem', textAlign: 'right' }"
-              />
+              <label class="mb-0">Descuento / Promo:</label>
+              <div class="d-flex align-items-center" style="gap: 0.35rem">
+                <Select
+                  v-model="tipoDescuento"
+                  :options="[
+                    { label: 'Bs.', value: 'BS' },
+                    { label: '%', value: 'PCT' },
+                  ]"
+                  optionLabel="label"
+                  optionValue="value"
+                  style="width: 5rem"
+                />
+                <InputNumber
+                  v-model="valorDescuento"
+                  :min="0"
+                  :max="tipoDescuento === 'PCT' ? 100 : totalBruto"
+                  :minFractionDigits="tipoDescuento === 'PCT' ? 0 : 2"
+                  :inputStyle="{ width: '5.5rem', textAlign: 'right' }"
+                />
+              </div>
+            </div>
+            <div v-if="descuentoCalculado > 0" class="d-flex justify-content-between text-success small mb-2">
+              <span>Ahorro aplicado:</span>
+              <span>- Bs. {{ descuentoCalculado.toFixed(2) }}</span>
             </div>
 
             <div class="d-flex justify-content-between mb-3 h5">
