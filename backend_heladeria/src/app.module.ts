@@ -35,6 +35,7 @@ const isLocal = process.env.DB_HOST === 'localhost' || process.env.DB_HOST === '
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: true,
       autoLoadEntities: true,
+      ssl: isLocal ? false : { rejectUnauthorized: false },
     }),
     RolModule,
     SaborModule,
