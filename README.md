@@ -1,43 +1,42 @@
 # 🍦 Heladería NOVA
 
-Bienvenido al repositorio del sistema de gestión para la heladería **NOVA**. El proyecto digitaliza procesos internos del negocio y facilita el control de inventario, productos, ventas, compras, clientes y personal.
+Bienvenido al repositorio oficial del sistema de gestión para la heladería **NOVA**. Este proyecto digitaliza los procesos internos del negocio y facilita el control de inventario, productos, ventas, compras, clientes y personal.
 
 ## 🧊 Descripción del negocio
 
 Heladería NOVA es un punto de venta (POS) web. El sistema ayuda a organizar la operación diaria y proporciona información para tomar decisiones, aumentar ventas, reducir costos y mejorar la atención al cliente.
 
-Entre sus objetivos están:
-- Automatizar el registro de ventas y reducir errores de cálculo manual.
-- Actualizar el inventario con las compras y ventas.
-- Reducir el tiempo de atención en caja.
-- Gestionar pedidos de forma simultánea durante las horas de mayor demanda.
+**Ventajas estratégicas y operativas:**
+- Automatiza el registro de ventas y reduce errores de cálculo manual.
+- Actualiza el inventario con las compras y ventas.
+- Reduce el tiempo de atención en caja.
+- Permite gestionar varios pedidos durante las horas de mayor demanda.
 
-## Funcionalidades
-
+**Funcionalidades principales:**
 - CRUD de catálogos: productos, sabores, tamaños, presentaciones, proveedores, usuarios y clientes.
 - Autenticación JWT y control de acceso por roles.
 - Gestión de compras, ventas y pedidos.
 - Pruebas unitarias y E2E para el backend.
 - Integración continua con GitHub Actions.
-- Despliegue local con Docker Compose.
+- Despliegue con Docker y Docker Compose.
 
 ## 🛠️ Stack tecnológico
 
 | Capa | Tecnologías |
 | :--- | :--- |
-| Backend | NestJS, TypeScript, TypeORM, Swagger, JWT |
-| Frontend | Vue 3, TypeScript, Vite, Nginx |
-| Base de datos | PostgreSQL |
-| Pruebas y CI | Jest, GitHub Actions |
-| Infraestructura | Docker, Docker Compose |
+| **Backend** | NestJS, TypeScript, TypeORM, Swagger, JWT |
+| **Frontend** | Vue 3, TypeScript, Vite, Nginx |
+| **Base de datos** | PostgreSQL |
+| **Pruebas y CI** | Jest, GitHub Actions |
+| **Infraestructura** | Docker, Docker Compose |
 
 ## 📁 Estructura del proyecto
 
 ```text
 .
 ├── .github/workflows/          # Integración continua
-├── backend_heladeria/           # API REST en NestJS
-├── frontend_heladeria/          # Aplicación SPA en Vue 3
+├── backend_heladeria/           # API REST en NestJS y Dockerfile
+├── frontend_heladeria/          # Aplicación Vue 3, Dockerfile y nginx.conf
 ├── docker-compose.yml           # PostgreSQL, backend y frontend
 └── README.md
 ```
@@ -46,7 +45,7 @@ Entre sus objetivos están:
 
 ### Con Docker Compose
 
-Requiere Docker y Docker Compose. Crea `backend_heladeria/.env` con las variables de configuración que usa el backend, incluyendo `PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `JWT_TOKEN` y `JWT_TOKEN_EXPIRATION`. Compose lee ese archivo para el backend y establece `DB_HOST=db-heladeria` dentro de la red de contenedores.
+Requiere Docker y Docker Compose. Crea `backend_heladeria/.env` con las variables que usa el backend: `PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `JWT_TOKEN` y `JWT_TOKEN_EXPIRATION`. Compose lee ese archivo y establece `DB_HOST=db-heladeria` para la conexión entre contenedores.
 
 Desde la raíz del repositorio ejecuta:
 
@@ -60,15 +59,19 @@ Servicios disponibles:
 - Swagger: <http://localhost:3000/api>
 - PostgreSQL: `localhost:5434`
 
-Los datos de PostgreSQL se guardan en `pgdata/`, que está excluido de Git. Las credenciales incluidas en `docker-compose.yml` son valores para desarrollo local; reemplázalas antes de usar este stack en un entorno compartido o de producción.
+Los datos de PostgreSQL se guardan en `pgdata/`, excluido de Git. Las credenciales de desarrollo están definidas en `docker-compose.yml`; cámbialas antes de usar este stack en un entorno compartido o de producción.
 
-Para detener los servicios, ejecuta `docker compose down`. Esto conserva los datos de la base en `pgdata/`.
+Para detener los servicios sin borrar los datos:
+
+```bash
+docker compose down
+```
 
 ### Ejecución local
 
-Requiere Node.js 24 recomendado y PostgreSQL. Los archivos `.env` no se versionan; crea los archivos locales con tus propias credenciales.
+Se requiere Node.js 24 y PostgreSQL. Los archivos `.env` no se versionan; crea los archivos locales con tus propias credenciales.
 
-1. Inicia PostgreSQL y configura `backend_heladeria/.env` con `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `PORT`, `JWT_TOKEN` y `JWT_TOKEN_EXPIRATION`.
+1. Inicia PostgreSQL y configura `backend_heladeria/.env` con `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `PORT`, `JWT_TOKEN` y `JWT_TOKEN_EXPIRATION`. Para una base local, usa `DB_HOST=localhost`.
 2. Instala y ejecuta el backend:
 
 ```bash
@@ -93,14 +96,17 @@ npm run dev
 
 ## 🧪 Pruebas y CI
 
-Desde `backend_heladeria/`, ejecuta las pruebas unitarias y E2E:
+Desde `backend_heladeria/`, ejecuta las pruebas:
 
 ```bash
+# Pruebas unitarias
 npm test
+
+# Pruebas End-to-End
 npm run test:e2e
 ```
 
-El workflow [backend-ci.yml](.github/workflows/backend-ci.yml) se ejecuta en `push` y `pull_request` a `main` cuando hay cambios en `backend_heladeria/` o en el propio workflow. Instala dependencias con `npm ci`, ejecuta las pruebas unitarias y compila el backend.
+El workflow [backend-ci.yml](.github/workflows/backend-ci.yml) se ejecuta en `push` y `pull_request` a `main` cuando hay cambios en `backend_heladeria/` o en el propio workflow. Instala dependencias, ejecuta las pruebas unitarias y compila el backend.
 
 ## 🧩 Entidades del sistema
 
