@@ -22,13 +22,13 @@ export class CreateProductoDto {
   @Min(0, { message: 'El stock no puede ser negativo' })
   readonly stock: number;
 
-  @ApiProperty()
-  @IsNotEmpty({ message: 'El estado es obligatorio' })
+  @ApiProperty({ required: false })
+  @IsOptional()
   @IsString({ message: 'El estado debe ser de tipo cadena' })
   @MaxLength(20, { message: 'El estado no puede tener más de 20 caracteres' })
   @IsIn(['ACTIVO', 'INACTIVO'], { message: 'El estado debe ser ACTIVO o INACTIVO' })
   @Transform(({ value }): string | undefined => (typeof value === 'string' ? value.trim() : value))
-  readonly estado: string;
+  readonly estado?: string;
 
 
   @ApiProperty()

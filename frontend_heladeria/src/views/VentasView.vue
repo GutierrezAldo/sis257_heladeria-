@@ -49,10 +49,10 @@ async function seleccionarSinDatos() {
   }
 }
 
-async function onClienteGuardado() {
+function onClienteGuardado(nuevoCliente: Cliente) {
   mostrarNuevoCliente.value = false
-  const res = await http.get('clientes/buscar', { params: { q: '' } }).then((r) => r.data)
-  if (res.length > 0) clienteSeleccionado.value = res[0]
+  clienteSeleccionado.value = nuevoCliente
+  clientesSugeridos.value = [nuevoCliente]
 }
 
 async function obtenerProductos() {
@@ -193,6 +193,9 @@ onMounted(() => {
       <div class="col-lg-5 mb-4">
         <div class="bg-light rounded p-4 shadow-sm">
           <h4 class="mb-3">Detalle de Venta</h4>
+          <p class="small text-muted mb-3">
+            <span class="text-danger">*</span> Campos obligatorios para registrar la venta
+          </p>
 
           <div class="mb-3">
             <label class="form-label font-weight-bold d-block">
@@ -228,6 +231,7 @@ onMounted(() => {
             </div>
           </div>
 
+          <h6 class="mb-2">Productos del pedido <span class="text-danger">*</span></h6>
           <div v-for="(item, index) in carrito" :key="item.producto.id" class="border-bottom py-2">
             <div class="d-flex justify-content-between align-items-center">
               <div>
@@ -237,7 +241,11 @@ onMounted(() => {
                 </div>
               </div>
               <div class="d-flex align-items-center" style="gap: 0.5rem">
+                <label :for="`cantidad-${item.producto.id}`" class="small mb-0">
+                  Cantidad <span class="text-danger">*</span>
+                </label>
                 <InputNumber
+                  :inputId="`cantidad-${item.producto.id}`"
                   v-model="item.cantidad"
                   :min="1"
                   :max="item.producto.stock"

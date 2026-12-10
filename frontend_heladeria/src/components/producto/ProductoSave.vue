@@ -35,11 +35,13 @@ async function handleSave() {
       nombre: producto.value.nombre,
       precio: Number(producto.value.precio),
       stock: Number(producto.value.stock),
-      estado: producto.value.estado || 'ACTIVO',
       imagen: producto.value.imagen,
     }
     if (props.modoEdicion) {
-      await http.patch(`${ENDPOINT}/${producto.value.id}`, body)
+      await http.patch(`${ENDPOINT}/${producto.value.id}`, {
+        ...body,
+        estado: producto.value.estado,
+      })
     } else {
       await http.post(ENDPOINT, body)
     }

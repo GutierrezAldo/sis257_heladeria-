@@ -13,7 +13,10 @@ const props = defineProps({
   },
   modoEdicion: Boolean,
 })
-const emit = defineEmits(['guardar', 'close'])
+const emit = defineEmits<{
+  (event: 'guardar', cliente: Cliente): void
+  (event: 'close'): void
+}>()
 const cliente = ref<Cliente>({ ...props.cliente })
 watch(
   () => props.cliente,
@@ -37,12 +40,10 @@ async function handleSave() {
       telefono: cliente.value.telefono?.trim() || undefined,
       email: cliente.value.email?.trim() || undefined,
     }
-    if (props.modoEdicion) {
-      await http.patch(`${ENDPOINT}/${cliente.value.id}`, body)
-    } else {
-      await http.post(ENDPOINT, body)
-    }
-    emit('guardar')
+    const response = props.modoEdicion
+      ? await http.patch(`${ENDPOINT}/${cliente.value.id}`, body)
+      : await http.post(ENDPOINT, body)
+    emit('guardar', response.data)
     cliente.value = {} as Cliente
     dialogVisible.value = false
   } catch (error: any) {
